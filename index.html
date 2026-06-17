@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026年2-5月全国花粉浓度动态地图</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts/map/js/china.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=PingFang+SC:wght@300;400;500;600&display=swap');
+
+        :root {
+            --primary-color: #6366f1;
+            --primary-light: #818cf8;
+            --primary-dark: #4f46e5;
+            --secondary-color: #ec4899;
+            --accent-color: #f59e0b;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --bg-gradient-start: #e0e7ff;
+            --bg-gradient-mid: #fce7f3;
+            --bg-gradient-end: #dcfce7;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --card-border: rgba(99, 102, 241, 0.15);
+            --text-primary: #1e1b4b;
+            --text-secondary: #6366f1;
+            --text-muted: #64748b;
+            --shadow-sm: 0 2px 8px rgba(99, 102, 241, 0.1);
+            --shadow-md: 0 8px 24px rgba(99, 102, 241, 0.15);
+            --shadow-lg: 0 16px 48px rgba(99, 102, 241, 0.2);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-xl: 28px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft Yahei", sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-mid) 33%, var(--bg-gradient-end) 66%, var(--bg-gradient-start) 100%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(236, 72, 153, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.04) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 95%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-xl);
+            padding: 32px 40px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color), var(--success-color));
+        }
+
+        .header::after {
+            content: '🌸';
+            position: absolute;
+            right: 50px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 80px;
+            opacity: 0.05;
+            pointer-events: none;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-family: "Noto Serif SC", serif;
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--primary-dark), var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+            letter-spacing: 4px;
+            text-shadow: 0 2px 20px rgba(99, 102, 241, 0.1);
+        }
+
+        .tip {
+            color: var(--text-muted);
+            font-size: 15px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .tip::before {
+            content: '🌱';
+            font-size: 18px;
+        }
+
+        .control-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            position: relative;
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--radius-lg);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 28px rgba(99, 102, 241, 0.45);
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px);
+            color: var(--text-secondary);
+            border: 1.5px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(99, 102, 241, 0.08);
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary.active {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(236, 72, 153, 0.1));
+            border-color: var(--primary-color);
+            color: var(--primary-dark);
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.2);
+        }
+
+        .btn-info {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: #fff;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 28px rgba(99, 102, 241, 0.4);
+            z-index: 100;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-info:hover {
+            transform: translateY(-4px) scale(1.1);
+            box-shadow: 0 12px 40px rgba(99, 102, 241, 0.5);
+        }
+
+        .season-indicator {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(16, 185, 129, 0.1));
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .season-icon { font-size: 20px; }
+        .season-text {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        #map {
+            width: 100%;
+            height: 65vh;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .info-bar {
+            margin-top: 20px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            padding: 20px 30px;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            animation: slideUp 0.6s ease-out 0.2s both;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .info-bar-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            background: rgba(99, 102, 241, 0.06);
+            border-radius: var(--radius-md);
+            transition: all 0.3s ease;
+            min-width: 200px;
+        }
+
+        .info-item:hover {
+            background: rgba(99, 102, 241, 0.1);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .info-label {
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .info-value {
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .info-value.low { 
+            background: linear-gradient(90deg, #10b981, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .info-value.medium { 
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .info-value.high { 
+            background: linear-gradient(90deg, #ef4444, #f87171);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .legend-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(99, 102, 241, 0.1);
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: var(--radius-md);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid rgba(99, 102, 241, 0.1);
+        }
+
+        .legend-item:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: var(--shadow-md);
+        }
+
+        .legend-color {
+            width: 36px;
+            height: 20px;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .legend-color::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .legend-item:hover .legend-color::before {
+            left: 100%;
+        }
+
+        .legend-text {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* ==================== 弹窗样式 ==================== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--card-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-xl);
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            transform: scale(0.9) translateY(20px);
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.1);
+        }
+
+        .modal-title {
+            font-family: "Noto Serif SC", serif;
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .modal-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .modal-icon.info {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(59, 130, 246, 0.1));
+            color: var(--primary-color);
+        }
+
+        .modal-icon.warning {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(251, 191, 36, 0.1));
+            color: var(--warning-color);
+        }
+
+        .modal-icon.success {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(52, 211, 153, 0.1));
+            color: var(--success-color);
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(99, 102, 241, 0.08);
+            color: var(--text-muted);
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            color: var(--text-primary);
+            line-height: 1.8;
+        }
+
+        .modal-body p {
+            margin-bottom: 16px;
+            color: var(--text-muted);
+        }
+
+        .modal-body p:last-child {
+            margin-bottom: 0;
+        }
+
+        .modal-list {
+            list-style: none;
+            padding: 0;
+            margin: 16px 0;
+        }
+
+        .modal-list li {
+            padding: 12px 16px;
+            background: rgba(99, 102, 241, 0.04);
+            border-radius: var(--radius-md);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .modal-list li:hover {
+            background: rgba(99, 102, 241, 0.08);
+        }
+
+        .modal-list li:last-child {
+            margin-bottom: 0;
+        }
+
+        .modal-list .icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        /* 省份详情弹窗 */
+        .province-detail {
+            text-align: center;
+        }
+
+        .province-name {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .province-month {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .province-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.06), rgba(236, 72, 153, 0.04));
+            border-radius: var(--radius-md);
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .stat-value.low { color: var(--success-color); }
+        .stat-value.medium { color: var(--warning-color); }
+        .stat-value.high { color: var(--danger-color); }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .risk-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 16px;
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+        }
+
+        .risk-indicator.low {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .risk-indicator.medium {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .risk-indicator.high {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .risk-text {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .risk-indicator.low .risk-text { color: var(--success-color); }
+        .risk-indicator.medium .risk-text { color: var(--warning-color); }
+        .risk-indicator.high .risk-text { color: var(--danger-color); }
+
+        .tips-section {
+            background: rgba(99, 102, 241, 0.04);
+            border-radius: var(--radius-md);
+            padding: 20px;
+        }
+
+        .tips-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tips-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .tips-list li {
+            padding: 8px 0;
+            color: var(--text-muted);
+            font-size: 14px;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .tips-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--success-color);
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .container { width: 98%; padding: 12px; }
+            .header { padding: 20px 16px; }
+            h1 { font-size: 22px; letter-spacing: 2px; }
+            .btn { padding: 10px 16px; font-size: 13px; }
+            .season-indicator { display: none; }
+            #map { height: 55vh; }
+            .info-bar-content { flex-direction: column; gap: 12px; }
+            .info-item { min-width: 100%; justify-content: center; }
+            .legend-container { gap: 12px; }
+            .legend-item { padding: 8px 12px; }
+            .modal { padding: 20px; width: 95%; }
+            .province-stats { grid-template-columns: 1fr; }
+            .btn-info { width: 48px; height: 48px; bottom: 20px; right: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="season-indicator">
+                <span class="season-icon">🌸</span>
+                <span class="season-text">春季花粉季</span>
+            </div>
+            <h1>2026年2-5月全国花粉浓度动态分布图</h1>
+            <p class="tip">数据范围：2026年2月 ~ 5月 | 点击省份查看详情</p>
+            <div class="control-box">
+                <button class="btn btn-primary" id="btn-prev">
+                    <span>←</span>
+                    <span>上一月</span>
+                </button>
+                <button class="btn btn-primary active" id="btn-play">
+                    <span>▶</span>
+                    <span>自动播放</span>
+                </button>
+                <button class="btn btn-primary" id="btn-next">
+                    <span>下一月</span>
+                    <span>→</span>
+                </button>
+                <div class="month-buttons" style="display: flex; gap: 8px;">
+                    <button class="btn btn-secondary active" id="btn-2">2月</button>
+                    <button class="btn btn-secondary" id="btn-3">3月</button>
+                    <button class="btn btn-secondary" id="btn-4">4月</button>
+                    <button class="btn btn-secondary" id="btn-5">5月</button>
+                </div>
+            </div>
+        </div>
+        <div id="map"></div>
+        <div class="info-bar">
+            <div class="info-bar-content">
+                <div class="info-item">
+                    <span class="info-label">📅 当前月份</span>
+                    <span class="info-value" id="currentMonth">2026年2月</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">🌿 整体花粉等级</span>
+                    <span class="info-value low" id="overallLevel">1级（低浓度）</span>
+                </div>
+            </div>
+            <div class="legend-container">
+                <div class="legend-item" onclick="showLegendModal()">
+                    <div class="legend-color" style="background: linear-gradient(90deg, #10b981, #34d399);"></div>
+                    <span class="legend-text">低浓度 (1-2级)</span>
+                </div>
+                <div class="legend-item" onclick="showLegendModal()">
+                    <div class="legend-color" style="background: linear-gradient(90deg, #f59e0b, #fbbf24);"></div>
+                    <span class="legend-text">中浓度 (3级)</span>
+                </div>
+                <div class="legend-item" onclick="showLegendModal()">
+                    <div class="legend-color" style="background: linear-gradient(90deg, #f97316, #ef4444);"></div>
+                    <span class="legend-text">高浓度 (4-5级)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 关于弹窗 -->
+    <div class="modal-overlay" id="aboutModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <div class="modal-icon info">📊</div>
+                    <span>关于本系统</span>
+                </div>
+                <button class="modal-close" onclick="closeModal('aboutModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <p>🌼 <strong>全国花粉浓度动态地图</strong>是一个可视化展示平台，用于展示2026年2月至5月期间全国各省份花粉浓度的动态变化趋势。</p>
+                
+                <p>本系统基于真实花粉监测数据，采用先进的可视化技术，帮助公众了解春季花粉浓度的时空分布规律，为过敏人群提供科学的健康参考。</p>
+
+                <h4 style="margin: 20px 0 12px; color: var(--text-primary);">🌱 功能特点</h4>
+                <ul class="modal-list">
+                    <li><span class="icon" style="background: rgba(99, 102, 241, 0.1); color: var(--primary-color);">🎯</span> 动态地图展示全国花粉浓度分布</li>
+                    <li><span class="icon" style="background: rgba(16, 185, 129, 0.1); color: var(--success-color);">📅</span> 支持按月查看不同时期数据</li>
+                    <li><span class="icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning-color);">🔍</span> 点击省份查看详细信息</li>
+                    <li><span class="icon" style="background: rgba(236, 72, 153, 0.1); color: var(--secondary-color);">✨</span> 自动播放展示季节变化趋势</li>
+                </ul>
+
+                <p style="margin-top: 20px; text-align: center; color: var(--text-muted); font-size: 13px;">
+                    💐 祝您春季健康，远离花粉困扰
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 图例说明弹窗 -->
+    <div class="modal-overlay" id="legendModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <div class="modal-icon warning">📋</div>
+                    <span>花粉浓度等级说明</span>
+                </div>
+                <button class="modal-close" onclick="closeModal('legendModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <p>花粉浓度等级根据花粉数量（粒/m³）进行划分，帮助您了解不同浓度对健康的影响：</p>
+
+                <div style="margin: 20px 0;">
+                    <div style="display: flex; align-items: center; gap: 16px; padding: 16px; background: rgba(16, 185, 129, 0.08); border-radius: var(--radius-md); margin-bottom: 12px;">
+                        <div style="width: 40px; height: 24px; border-radius: var(--radius-sm); background: linear-gradient(90deg, #10b981, #34d399);"></div>
+                        <div>
+                            <div style="font-weight: 600; color: var(--text-primary);">1-2级（低浓度）</div>
+                            <div style="font-size: 13px; color: var(--text-muted);">花粉数量 ≤ 300粒/m³</div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 16px; padding: 16px; background: rgba(245, 158, 11, 0.08); border-radius: var(--radius-md); margin-bottom: 12px;">
+                        <div style="width: 40px; height: 24px; border-radius: var(--radius-sm); background: linear-gradient(90deg, #f59e0b, #fbbf24);"></div>
+                        <div>
+                            <div style="font-weight: 600; color: var(--text-primary);">3级（中浓度）</div>
+                            <div style="font-size: 13px; color: var(--text-muted);">300 < 花粉数量 ≤ 500粒/m³</div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 16px; padding: 16px; background: rgba(239, 68, 68, 0.08); border-radius: var(--radius-md);">
+                        <div style="width: 40px; height: 24px; border-radius: var(--radius-sm); background: linear-gradient(90deg, #f97316, #ef4444);"></div>
+                        <div>
+                            <div style="font-weight: 600; color: var(--text-primary);">4-5级（高浓度）</div>
+                            <div style="font-size: 13px; color: var(--text-muted);">花粉数量 > 500粒/m³</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h4 style="margin: 20px 0 12px; color: var(--text-primary);">⚡ 防护建议</h4>
+                <ul class="tips-list">
+                    <li>低浓度：正常户外活动，敏感人群可适当防护</li>
+                    <li>中浓度：敏感人群减少外出，佩戴口罩</li>
+                    <li>高浓度：尽量避免外出，关闭门窗，使用空气净化器</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- 省份详情弹窗 -->
+    <div class="modal-overlay" id="provinceModal">
+        <div class="modal" style="max-width: 420px;">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <div class="modal-icon success">📍</div>
+                    <span>省份详情</span>
+                </div>
+                <button class="modal-close" onclick="closeModal('provinceModal')">×</button>
+            </div>
+            <div class="modal-body province-detail" id="provinceContent">
+                <div class="province-name">北京市</div>
+                <div class="province-month">2026年2月</div>
+                <div class="province-stats">
+                    <div class="stat-card">
+                        <div class="stat-value low">1.0</div>
+                        <div class="stat-label">花粉等级</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value low">低浓度</div>
+                        <div class="stat-label">风险等级</div>
+                    </div>
+                </div>
+                <div class="risk-indicator low">
+                    <span>🌿</span>
+                    <span class="risk-text">当前为低风险等级</span>
+                </div>
+                <div class="tips-section">
+                    <div class="tips-title">💡 防护提示</div>
+                    <ul class="tips-list">
+                        <li>可正常进行户外活动</li>
+                        <li>敏感人群建议佩戴口罩</li>
+                        <li>保持室内通风良好</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 信息按钮 -->
+    <button class="btn btn-info" onclick="showAboutModal()">ⓘ</button>
+
+    <script>
+        const myChart = echarts.init(document.getElementById('map'));
+        const monthList = [2, 3, 4, 5];
+        let currentMonth = 2;
+        let timer = null;
+
+        const data2 = [
+            {"name": "上海", "value": 1.0}, {"name": "云南", "value": 1.0},
+            {"name": "内蒙古", "value": 1.0}, {"name": "北京", "value": 1.0},
+            {"name": "吉林", "value": 1.0}, {"name": "四川", "value": 1.0},
+            {"name": "天津", "value": 1.0}, {"name": "宁夏", "value": 1.0},
+            {"name": "安徽", "value": 1.0}, {"name": "山东", "value": 1.0},
+            {"name": "山西", "value": 1.0}, {"name": "广东", "value": 1.0},
+            {"name": "广西", "value": 1.0}, {"name": "新疆", "value": 1.0},
+            {"name": "江苏", "value": 1.0}, {"name": "江西", "value": 1.0},
+            {"name": "河北", "value": 1.0}, {"name": "河南", "value": 1.0},
+            {"name": "浙江", "value": 1.0}, {"name": "海南", "value": 1.0},
+            {"name": "湖北", "value": 1.0}, {"name": "湖南", "value": 1.0},
+            {"name": "甘肃", "value": 1.0}, {"name": "福建", "value": 1.0},
+            {"name": "西藏", "value": 1.0}, {"name": "贵州", "value": 1.0},
+            {"name": "辽宁", "value": 1.0}, {"name": "重庆", "value": 1.0},
+            {"name": "陕西", "value": 1.0}, {"name": "青海", "value": 1.0},
+            {"name": "黑龙江", "value": 1.0}, {"name": "香港", "value": 1.0},
+            {"name": "澳门", "value": 1.0}, {"name": "台湾", "value": 1.0}
+        ];
+
+        const data3 = [
+            {"name": "上海", "value": 2.2}, {"name": "云南", "value": 2.3},
+            {"name": "内蒙古", "value": 1.4}, {"name": "北京", "value": 2.5},
+            {"name": "吉林", "value": 1.0}, {"name": "四川", "value": 2.9},
+            {"name": "天津", "value": 1.6}, {"name": "宁夏", "value": 1.8},
+            {"name": "安徽", "value": 2.2}, {"name": "山东", "value": 2.1},
+            {"name": "山西", "value": 1.9}, {"name": "广东", "value": 3.1},
+            {"name": "广西", "value": 3.2}, {"name": "新疆", "value": 1.6},
+            {"name": "江苏", "value": 2.1}, {"name": "江西", "value": 1.9},
+            {"name": "河北", "value": 2.0}, {"name": "河南", "value": 2.2},
+            {"name": "浙江", "value": 2.1}, {"name": "海南", "value": 3.1},
+            {"name": "湖北", "value": 2.3}, {"name": "湖南", "value": 2.2},
+            {"name": "甘肃", "value": 2.1}, {"name": "福建", "value": 2.0},
+            {"name": "西藏", "value": 0.6}, {"name": "贵州", "value": 2.4},
+            {"name": "辽宁", "value": 1.8}, {"name": "重庆", "value": 2.2},
+            {"name": "陕西", "value": 2.1}, {"name": "青海", "value": 1.8},
+            {"name": "黑龙江", "value": 1.0}, {"name": "香港", "value": 2.5},
+            {"name": "澳门", "value": 2.4}, {"name": "台湾", "value": 2.3}
+        ];
+
+        const data4 = [
+            {"name": "上海", "value": 4.2}, {"name": "云南", "value": 3.6},
+            {"name": "内蒙古", "value": 3.3}, {"name": "北京", "value": 3.9},
+            {"name": "吉林", "value": 3.1}, {"name": "四川", "value": 4.0},
+            {"name": "天津", "value": 3.2}, {"name": "宁夏", "value": 3.2},
+            {"name": "安徽", "value": 4.0}, {"name": "山东", "value": 4.1},
+            {"name": "山西", "value": 3.5}, {"name": "广东", "value": 2.4},
+            {"name": "广西", "value": 2.6}, {"name": "新疆", "value": 2.8},
+            {"name": "江苏", "value": 3.9}, {"name": "江西", "value": 3.5},
+            {"name": "河北", "value": 3.4}, {"name": "河南", "value": 3.8},
+            {"name": "浙江", "value": 3.8}, {"name": "海南", "value": 2.5},
+            {"name": "湖北", "value": 3.4}, {"name": "湖南", "value": 3.4},
+            {"name": "甘肃", "value": 3.1}, {"name": "福建", "value": 3.6},
+            {"name": "西藏", "value": 0.9}, {"name": "贵州", "value": 3.6},
+            {"name": "辽宁", "value": 3.6}, {"name": "重庆", "value": 3.2},
+            {"name": "陕西", "value": 3.6}, {"name": "青海", "value": 3.1},
+            {"name": "黑龙江", "value": 2.6}, {"name": "香港", "value": 2.0},
+            {"name": "澳门", "value": 1.9}, {"name": "台湾", "value": 2.8}
+        ];
+
+        const data5 = [
+            {"name": "上海", "value": 2.5}, {"name": "云南", "value": 1.4},
+            {"name": "内蒙古", "value": 2.6}, {"name": "北京", "value": 2.6},
+            {"name": "吉林", "value": 2.4}, {"name": "四川", "value": 1.6},
+            {"name": "天津", "value": 2.5}, {"name": "宁夏", "value": 1.6},
+            {"name": "安徽", "value": 2.2}, {"name": "山东", "value": 3.1},
+            {"name": "山西", "value": 2.5}, {"name": "广东", "value": 0.8},
+            {"name": "广西", "value": 0.9}, {"name": "新疆", "value": 1.2},
+            {"name": "江苏", "value": 2.2}, {"name": "江西", "value": 1.7},
+            {"name": "河北", "value": 2.6}, {"name": "河南", "value": 1.8},
+            {"name": "浙江", "value": 1.9}, {"name": "海南", "value": 1.0},
+            {"name": "湖北", "value": 1.5}, {"name": "湖南", "value": 1.5},
+            {"name": "甘肃", "value": 1.5}, {"name": "福建", "value": 1.9},
+            {"name": "西藏", "value": 1.1}, {"name": "贵州", "value": 1.4},
+            {"name": "辽宁", "value": 2.6}, {"name": "重庆", "value": 1.3},
+            {"name": "陕西", "value": 1.8}, {"name": "青海", "value": 1.7},
+            {"name": "黑龙江", "value": 2.0}, {"name": "香港", "value": 0.7},
+            {"name": "澳门", "value": 0.6}, {"name": "台湾", "value": 1.5}
+        ];
+
+        const monthData = { 2: data2, 3: data3, 4: data4, 5: data5 };
+        const monthOverallAvg = { 2: 1.0, 3: 2.1, 4: 3.3, 5: 1.9 };
+
+        function getLevelDescription(level) {
+            if (level <= 1) return { text: '1级（低浓度）', class: 'low', risk: '低风险' };
+            if (level <= 2) return { text: '2级（中低浓度）', class: 'low', risk: '低风险' };
+            if (level <= 3) return { text: '3级（中浓度）', class: 'medium', risk: '中等风险' };
+            if (level <= 4) return { text: '4级（中高浓度）', class: 'high', risk: '高风险' };
+            return { text: '5级（高浓度）', class: 'high', risk: '极高风险' };
+        }
+
+        function getLevelColor(level) {
+            if (level <= 1) return '#10b981';
+            if (level <= 2) return '#86efac';
+            if (level <= 3) return '#fbbf24';
+            if (level <= 4) return '#f97316';
+            return '#ef4444';
+        }
+
+        function getTipsByLevel(level) {
+            if (level <= 2) {
+                return ['可正常进行户外活动', '敏感人群建议佩戴口罩', '保持室内通风良好'];
+            } else if (level <= 3) {
+                return ['敏感人群减少外出', '外出时佩戴口罩和眼镜', '回家后及时清洗面部和衣物'];
+            } else {
+                return ['尽量避免户外活动', '关闭门窗，使用空气净化器', '必要外出时做好全面防护', '及时服用抗过敏药物'];
+            }
+        }
+
+        function showProvinceModal(provinceName, value) {
+            const levelInfo = getLevelDescription(value);
+            const tips = getTipsByLevel(value);
+            
+            document.getElementById('provinceContent').innerHTML = `
+                <div class="province-name">${provinceName}</div>
+                <div class="province-month">2026年${currentMonth}月</div>
+                <div class="province-stats">
+                    <div class="stat-card">
+                        <div class="stat-value ${levelInfo.class}">${value}</div>
+                        <div class="stat-label">花粉等级</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value ${levelInfo.class}">${levelInfo.risk}</div>
+                        <div class="stat-label">风险等级</div>
+                    </div>
+                </div>
+                <div class="risk-indicator ${levelInfo.class}">
+                    <span>${levelInfo.class === 'low' ? '🌿' : levelInfo.class === 'medium' ? '⚠️' : '🔴'}</span>
+                    <span class="risk-text">当前为${levelInfo.risk}等级</span>
+                </div>
+                <div class="tips-section">
+                    <div class="tips-title">💡 防护提示</div>
+                    <ul class="tips-list">
+                        ${tips.map(tip => `<li>${tip}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+            
+            document.getElementById('provinceModal').classList.add('active');
+        }
+
+        function showAboutModal() {
+            document.getElementById('aboutModal').classList.add('active');
+        }
+
+        function showLegendModal() {
+            document.getElementById('legendModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal-overlay')) {
+                e.target.classList.remove('active');
+            }
+        });
+
+        function render(month) {
+            const data = monthData[month];
+            const monthText = `2026年${month}月`;
+            const avgLevel = monthOverallAvg[month];
+            const levelInfo = getLevelDescription(avgLevel);
+
+            document.getElementById('currentMonth').textContent = monthText;
+            document.getElementById('overallLevel').textContent = levelInfo.text;
+            document.getElementById('overallLevel').className = `info-value ${levelInfo.class}`;
+
+            const option = {
+                backgroundColor: 'transparent',
+                title: {
+                    text: `${monthText} 全国花粉等级分布`,
+                    left: 'center',
+                    top: 20,
+                    textStyle: {
+                        fontSize: 20,
+                        fontWeight: 600,
+                        color: '#1e1b4b',
+                        textShadowColor: 'rgba(99, 102, 241, 0.2)',
+                        textShadowBlur: 10
+                    }
+                },
+                tooltip: {
+                    trigger: 'item',
+                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                    backdropFilter: 'blur(20px)',
+                    borderColor: 'rgba(99, 102, 241, 0.2)',
+                    borderWidth: 1,
+                    borderRadius: 12,
+                    padding: [16, 20],
+                    textStyle: { color: '#1e1b4b', fontSize: 14 },
+                    formatter: function(params) {
+                        const value = params.value;
+                        const levelDesc = getLevelDescription(value);
+                        const color = getLevelColor(value);
+                        return `
+                            <div style="font-weight: 600; font-size: 16px; color: #4f46e5; margin-bottom: 8px;">${params.name}</div>
+                            <div style="display: flex; justify-content: space-between; gap: 20px;">
+                                <span style="color: #64748b;">花粉等级:</span>
+                                <span style="font-weight: 600; color: ${color}; font-size: 15px;">${value}级 (${levelDesc.text.replace(/\\d级（/, '').replace('）', '')})</span>
+                            </div>
+                            <div style="margin-top: 8px; font-size: 12px; color: #94a3b8;">点击查看详细信息</div>
+                        `;
+                    }
+                },
+                visualMap: {
+                    min: 0, max: 5, left: 30, bottom: 40,
+                    text: ['高等级', '低等级'],
+                    textStyle: { color: '#64748b', fontSize: 12 },
+                    calculable: true,
+                    inRange: { color: ['#dcfce7', '#bbf7d0', '#86efac', '#fbbf24', '#f97316', '#ef4444'] },
+                    itemWidth: 20, itemHeight: 100, borderRadius: 8,
+                    borderColor: 'rgba(99, 102, 241, 0.2)'
+                },
+                geo: {
+                    map: 'china', roam: true, scaleLimit: { min: 1, max: 4 }, zoom: 1.1,
+                    label: { show: true, color: '#475569', fontSize: 10, fontWeight: 500 },
+                    itemStyle: {
+                        areaColor: {
+                            type: 'radial', x: 0.5, y: 0.5, r: 0.8,
+                            colorStops: [
+                                { offset: 0, color: 'rgba(255, 255, 255, 0.9)' },
+                                { offset: 1, color: 'rgba(224, 231, 255, 0.7)' }
+                            ]
+                        },
+                        borderColor: 'rgba(99, 102, 241, 0.3)', borderWidth: 1.5,
+                        shadowColor: 'rgba(99, 102, 241, 0.15)', shadowBlur: 12
+                    },
+                    emphasis: {
+                        label: { color: '#4f46e5', fontSize: 13, fontWeight: 600 },
+                        itemStyle: {
+                            areaColor: 'rgba(99, 102, 241, 0.2)',
+                            borderColor: '#6366f1', borderWidth: 2,
+                            shadowColor: 'rgba(99, 102, 241, 0.3)', shadowBlur: 20
+                        }
+                    }
+                },
+                series: [
+                    {
+                        name: '花粉等级', type: 'map', geoIndex: 0, data: data,
+                        itemStyle: {
+                            areaColor: function(params) { return getLevelColor(params.value); },
+                            borderColor: 'rgba(99, 102, 241, 0.25)', borderWidth: 1
+                        },
+                        emphasis: {
+                            itemStyle: {
+                                areaColor: 'rgba(99, 102, 241, 0.25)',
+                                borderColor: '#6366f1', borderWidth: 2
+                            }
+                        },
+                        label: { show: true, color: '#475569', fontSize: 9 },
+                        animationDuration: 800, animationEasing: 'cubicOut'
+                    },
+                    {
+                        name: '热点区域', type: 'effectScatter', coordinateSystem: 'geo',
+                        data: data.filter(item => item.value >= 3).map(item => ({
+                            name: item.name,
+                            value: getCenter(item.name).concat(item.value),
+                            symbolSize: Math.max(15, Math.min(35, item.value * 6))
+                        })),
+                        symbolSize: function(val) { return val[2] * 5; },
+                        showEffectOn: 'render',
+                        rippleEffect: { brushType: 'fill', scale: 2.5, period: 3 },
+                        itemStyle: { color: '#ef4444', shadowBlur: 20, shadowColor: 'rgba(239, 68, 68, 0.6)' },
+                        animationDuration: 1200, animationEasing: 'elasticOut'
+                    }
+                ]
+            };
+
+            myChart.setOption(option, true);
+
+            myChart.off('click');
+            myChart.on('click', function(params) {
+                if (params.data && params.name) {
+                    showProvinceModal(params.name, params.value);
+                }
+            });
+        }
+
+        function getCenter(name) {
+            const centers = {
+                '北京市': [116.46, 39.92], '天津市': [117.2, 39.13],
+                '河北省': [114.52, 38.04], '山西省': [112.53, 37.87],
+                '内蒙古自治区': [111.67, 40.82], '辽宁省': [123.43, 41.8],
+                '吉林省': [125.32, 43.82], '黑龙江省': [126.63, 45.75],
+                '上海市': [121.47, 31.23], '江苏省': [118.78, 32.04],
+                '浙江省': [120.19, 30.26], '安徽省': [117.28, 31.86],
+                '福建省': [119.3, 26.08], '江西省': [115.89, 28.68],
+                '山东省': [117, 36.65], '河南省': [113.65, 34.76],
+                '湖北省': [114.31, 30.52], '湖南省': [112.98, 28.12],
+                '广东省': [113.28, 23.12], '广西壮族自治区': [108.33, 22.84],
+                '海南省': [110.35, 20.02], '重庆市': [106.55, 29.56],
+                '四川省': [104.06, 30.67], '贵州省': [106.71, 26.6],
+                '云南省': [102.71, 25.04], '西藏自治区': [91.11, 29.66],
+                '陕西省': [108.95, 34.27], '甘肃省': [103.82, 36.07],
+                '青海省': [101.77, 36.56], '宁夏回族自治区': [106.27, 38.47],
+                '新疆维吾尔自治区': [87.68, 43.77], '香港': [114.17, 22.28],
+                '澳门': [113.55, 22.19], '台湾': [121.5, 25.05],
+                '北京': [116.46, 39.92], '天津': [117.2, 39.13],
+                '河北': [114.52, 38.04], '山西': [112.53, 37.87],
+                '内蒙古': [111.67, 40.82], '辽宁': [123.43, 41.8],
+                '吉林': [125.32, 43.82], '黑龙江': [126.63, 45.75],
+                '上海': [121.47, 31.23], '江苏': [118.78, 32.04],
+                '浙江': [120.19, 30.26], '安徽': [117.28, 31.86],
+                '福建': [119.3, 26.08], '江西': [115.89, 28.68],
+                '山东': [117, 36.65], '河南': [113.65, 34.76],
+                '湖北': [114.31, 30.52], '湖南': [112.98, 28.12],
+                '广东': [113.28, 23.12], '广西': [108.33, 22.84],
+                '海南': [110.35, 20.02], '重庆': [106.55, 29.56],
+                '四川': [104.06, 30.67], '贵州': [106.71, 26.6],
+                '云南': [102.71, 25.04], '西藏': [91.11, 29.66],
+                '陕西': [108.95, 34.27], '甘肃': [103.82, 36.07],
+                '青海': [101.77, 36.56], '宁夏': [106.27, 38.47],
+                '新疆': [87.68, 43.77]
+            };
+            return centers[name] || [104.1954, 35.8617];
+        }
+
+        function switchMonth(month) {
+            currentMonth = month;
+            document.querySelectorAll('.btn-secondary').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`btn-${month}`).classList.add('active');
+            render(month);
+        }
+
+        function prevMonth() {
+            let idx = monthList.indexOf(currentMonth);
+            if (idx > 0) switchMonth(monthList[idx - 1]);
+        }
+
+        function nextMonth() {
+            let idx = monthList.indexOf(currentMonth);
+            if (idx < monthList.length - 1) switchMonth(monthList[idx + 1]);
+        }
+
+        function togglePlay() {
+            const btnPlay = document.getElementById('btn-play');
+            if (timer) {
+                clearInterval(timer);
+                timer = null;
+                btnPlay.innerHTML = '<span>▶</span><span>自动播放</span>';
+                btnPlay.classList.add('active');
+            } else {
+                btnPlay.innerHTML = '<span>⏸</span><span>暂停</span>';
+                btnPlay.classList.remove('active');
+                timer = setInterval(() => {
+                    let idx = monthList.indexOf(currentMonth);
+                    idx = idx >= monthList.length - 1 ? 0 : idx + 1;
+                    switchMonth(monthList[idx]);
+                }, 2500);
+            }
+        }
+
+        document.getElementById('btn-prev').addEventListener('click', prevMonth);
+        document.getElementById('btn-next').addEventListener('click', nextMonth);
+        document.getElementById('btn-play').addEventListener('click', togglePlay);
+        document.getElementById('btn-2').addEventListener('click', () => switchMonth(2));
+        document.getElementById('btn-3').addEventListener('click', () => switchMonth(3));
+        document.getElementById('btn-4').addEventListener('click', () => switchMonth(4));
+        document.getElementById('btn-5').addEventListener('click', () => switchMonth(5));
+
+        window.addEventListener('resize', () => myChart.resize());
+
+        render(2);
+    </script>
+</body>
+</html>
